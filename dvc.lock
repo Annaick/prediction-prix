@@ -19,15 +19,15 @@ stages:
     outs:
     - path: data/processed/prices.csv.gz
       hash: md5
-      md5: 094270dcd11d39bb9cf655a51d139172
-      size: 200869
+      md5: 56c6ac78e48d30f7a6d1302924ed6e88
+      size: 200196
   train:
     cmd: python -m scanopera.train
     deps:
     - path: data/processed/prices.csv.gz
       hash: md5
-      md5: 094270dcd11d39bb9cf655a51d139172
-      size: 200869
+      md5: 56c6ac78e48d30f7a6d1302924ed6e88
+      size: 200196
     - path: scanopera/data.py
       hash: md5
       md5: 9c28bd3b30747a3cfdd19d1b0c6644d0
@@ -66,19 +66,19 @@ stages:
     outs:
     - path: metrics.json
       hash: md5
-      md5: 6da62565b6b33916167f6edaaefb6ed1
-      size: 7525
+      md5: b6504fe61e149417eb199012be0bbda8
+      size: 7258
     - path: models/model.pkl
       hash: md5
-      md5: 7df3974f4669a3592b6601bb52779492
-      size: 355949
+      md5: 8b6adff074e526e30af15e772c220a03
+      size: 355912
   monitor:
     cmd: python -m scanopera.monitor
     deps:
     - path: data/processed/prices.csv.gz
       hash: md5
-      md5: 094270dcd11d39bb9cf655a51d139172
-      size: 200869
+      md5: 56c6ac78e48d30f7a6d1302924ed6e88
+      size: 200196
     - path: scanopera/features.py
       hash: md5
       md5: dd7ed9b841a9fd39be3c2fa7509ec11f
@@ -97,9 +97,9 @@ stages:
     outs:
     - path: reports/drift.json
       hash: md5
-      md5: 64454d0287bb8a63484e61d05769df7c
-      size: 1496
+      md5: 06b01e1c56efde385769edd9e5e0153f
+      size: 1426
     - path: reports/drift_report.html
       hash: md5
-      md5: b8d8e0146331ec79ee534db6f437e34e
-      size: 4098822
+      md5: a62a8e245bae80aa1c54c3716865d517
+      size: 4097962

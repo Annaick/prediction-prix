@@ -13,6 +13,7 @@ def _zerogpu_marker() -> None:
 
 
 def launch(**kwargs):
+    # prevent_thread_lock rend la main tout de suite : on peut ainsi ajouter nos routes à l'application déjà créée.
     demo = ui.build()
     app, _, _ = demo.launch(
         theme=ui.THEME, css=ui.CSS, js=ui.FORCE_LIGHT, ssr_mode=False, prevent_thread_lock=True,
@@ -22,6 +23,7 @@ def launch(**kwargs):
     count = len(app.router.routes)
     app.include_router(router)
     app.router.routes[:] = app.router.routes[count:] + app.router.routes[:count]
+    # Le schéma OpenAPI déjà calculé ignore nos routes : on le vide pour que /docs les affiche.
     app.openapi_schema = None
     return demo
 

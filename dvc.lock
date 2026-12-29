@@ -1,0 +1,103 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m scanopera.data
+    deps:
+    - path: data/raw/wfp_food_prices_mdg.csv
+      hash: md5
+      md5: 9715dbed6bc3ab5b65712d5b8c0b0c99
+      size: 5407072
+    - path: scanopera/data.py
+      hash: md5
+      md5: 9c28bd3b30747a3cfdd19d1b0c6644d0
+      size: 1665
+    params:
+      params.yaml:
+        data:
+          raw: data/raw/wfp_food_prices_mdg.csv
+          processed: data/processed/prices.csv.gz
+    outs:
+    - path: data/processed/prices.csv.gz
+      hash: md5
+      md5: 094270dcd11d39bb9cf655a51d139172
+      size: 200869
+  train:
+    cmd: python -m scanopera.train
+    deps:
+    - path: data/processed/prices.csv.gz
+      hash: md5
+      md5: 094270dcd11d39bb9cf655a51d139172
+      size: 200869
+    - path: scanopera/data.py
+      hash: md5
+      md5: 9c28bd3b30747a3cfdd19d1b0c6644d0
+      size: 1665
+    - path: scanopera/features.py
+      hash: md5
+      md5: 6c850c482c949d37ae73f4c4853b73be
+      size: 2145
+    - path: scanopera/train.py
+      hash: md5
+      md5: f3a31e9915e412a40896ff2c3a45ec44
+      size: 6558
+    params:
+      params.yaml:
+        interval:
+        - 0.1
+        - 0.9
+        split:
+          valid_start: 2024-07
+          test_start: 2025-07
+        train:
+          seed: 42
+          ridge_alpha: 10.0
+          forest:
+            n_estimators: 200
+            min_samples_leaf: 10
+            max_features: 0.5
+          boosting:
+            learning_rate: 0.05
+            max_iter: 300
+            max_leaf_nodes: 15
+            min_samples_leaf: 40
+            l2_regularization: 1.0
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: d33c1f420e982320edc3c79df66c4c6a
+      size: 4179
+    - path: models/model.pkl
+      hash: md5
+      md5: cb547e73c31c86627f4db6c29e7fa8f1
+      size: 15234118
+  monitor:
+    cmd: python -m scanopera.monitor
+    deps:
+    - path: data/processed/prices.csv.gz
+      hash: md5
+      md5: 094270dcd11d39bb9cf655a51d139172
+      size: 200869
+    - path: scanopera/features.py
+      hash: md5
+      md5: 6c850c482c949d37ae73f4c4853b73be
+      size: 2145
+    - path: scanopera/monitor.py
+      hash: md5
+      md5: c1e44272becbc41a238d4bc024bbfa0d
+      size: 2142
+    params:
+      params.yaml:
+        monitor:
+          recent_months: 6
+        split:
+          valid_start: 2024-07
+          test_start: 2025-07
+    outs:
+    - path: reports/drift.json
+      hash: md5
+      md5: 64454d0287bb8a63484e61d05769df7c
+      size: 1496
+    - path: reports/drift_report.html
+      hash: md5
+      md5: d2312e2bbc7be62c571e684b7902b8ad
+      size: 4098822

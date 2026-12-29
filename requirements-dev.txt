@@ -1,0 +1,8 @@
+# Entraînement, suivi, monitoring, tests
+-r requirements.txt
+mlflow
+evidently==0.7.23
+dvc
+pytest
+httpx
+ruff

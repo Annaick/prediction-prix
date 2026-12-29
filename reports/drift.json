@@ -1,0 +1,71 @@
+{
+  "reference": "2025-07",
+  "recent": [
+    "2026-03",
+    "2026-08"
+  ],
+  "lignes": [
+    27854,
+    3101
+  ],
+  "part_en_derive": 1.0,
+  "alerte": true,
+  "variables": [
+    {
+      "variable": "price",
+      "methode": "Wasserstein distance (normed)",
+      "score": 0.471,
+      "seuil": 0.1,
+      "derive": true
+    },
+    {
+      "variable": "change_1m",
+      "methode": "Wasserstein distance (normed)",
+      "score": 0.1427,
+      "seuil": 0.1,
+      "derive": true
+    },
+    {
+      "variable": "change_3m",
+      "methode": "Wasserstein distance (normed)",
+      "score": 0.2537,
+      "seuil": 0.1,
+      "derive": true
+    },
+    {
+      "variable": "vs_region",
+      "methode": "Wasserstein distance (normed)",
+      "score": 0.1595,
+      "seuil": 0.1,
+      "derive": true
+    },
+    {
+      "variable": "vs_country",
+      "methode": "Wasserstein distance (normed)",
+      "score": 0.248,
+      "seuil": 0.1,
+      "derive": true
+    },
+    {
+      "variable": "market_trend",
+      "methode": "Wasserstein distance (normed)",
+      "score": 0.2808,
+      "seuil": 0.1,
+      "derive": true
+    },
+    {
+      "variable": "commodity",
+      "methode": "Jensen-Shannon distance",
+      "score": 0.4766,
+      "seuil": 0.1,
+      "derive": true
+    },
+    {
+      "variable": "admin1",
+      "methode": "Jensen-Shannon distance",
+      "score": 0.3416,
+      "seuil": 0.1,
+      "derive": true
+    }
+  ]
+}

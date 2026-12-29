@@ -1,0 +1,23 @@
+stages:
+  prepare:
+    cmd: python -m scanopera.data
+    deps: [data/raw/wfp_food_prices_mdg.csv, scanopera/data.py]
+    params: [data]
+    outs:
+      - data/processed/prices.csv.gz
+  train:
+    cmd: python -m scanopera.train
+    deps: [data/processed/prices.csv.gz, scanopera/data.py, scanopera/features.py, scanopera/train.py]
+    params: [split, train, interval]
+    outs:
+      - models/model.pkl
+    metrics:
+      - metrics.json: {cache: false}
+  monitor:
+    cmd: python -m scanopera.monitor
+    deps: [data/processed/prices.csv.gz, scanopera/features.py, scanopera/monitor.py]
+    params: [split, monitor]
+    outs:
+      - reports/drift_report.html
+    metrics:
+      - reports/drift.json: {cache: false}

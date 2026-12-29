@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.gradio/
+.claude/
+mlflow.db*
+mlruns/
+mlartifacts/
+.env
+analyse-drive.md

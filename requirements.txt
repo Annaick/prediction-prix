@@ -1,0 +1,11 @@
+# Application (Space Hugging Face et image Docker)
+gradio==6.34.0
+spaces==0.53.0
+fastapi
+uvicorn
+plotly
+pandas>=2.2,<3
+numpy
+scikit-learn==1.10.0
+joblib
+pyyaml

@@ -1,0 +1,156 @@
+{
+  "modele": "foret_aleatoire",
+  "tailles": {
+    "entrainement": 18274,
+    "validation": 3308,
+    "test": 6505
+  },
+  "periode_test": [
+    "2025-07",
+    "2026-08"
+  ],
+  "validation": {
+    "dernier_prix": {
+      "mae": 487.00471281741227,
+      "mape": 12.1740176741471,
+      "rmse": 865.4663622008535,
+      "direction": 0.0
+    },
+    "moyenne_3_mois": {
+      "mae": 529.1447974607013,
+      "mape": 13.246270405401834,
+      "rmse": 867.3569748959274,
+      "direction": 32.40529438612506
+    },
+    "ridge": {
+      "mae": 489.2092804938063,
+      "mape": 11.926173293195415,
+      "rmse": 784.8629434185586,
+      "direction": 66.08854404381562
+    },
+    "foret_aleatoire": {
+      "mae": 476.1751382252187,
+      "mape": 11.854004153218076,
+      "rmse": 783.3613084091528,
+      "direction": 69.32907348242811
+    },
+    "boosting": {
+      "mae": 479.95742101488315,
+      "mape": 11.87811525704717,
+      "rmse": 784.1165525271718,
+      "direction": 69.37471474212688
+    }
+  },
+  "test": {
+    "dernier_prix": {
+      "mae": 505.8857878554957,
+      "mape": 12.868185123224537,
+      "rmse": 832.0045135615335,
+      "direction": 0.0
+    },
+    "moyenne_3_mois": {
+      "mae": 527.7509941070971,
+      "mape": 13.490966937106796,
+      "rmse": 803.7487028242493,
+      "direction": 43.65002890730391
+    },
+    "foret_aleatoire": {
+      "mae": 483.3251685383758,
+      "mape": 12.312275854888926,
+      "rmse": 721.5514635528796,
+      "direction": 67.48891886683369
+    }
+  },
+  "gain_vs_dernier_prix_pct": 4.459627026241797,
+  "couverture_intervalle_pct": 78.69331283627979,
+  "importance": {
+    "vs_country": 0.01086727082091799,
+    "vs_region": 0.006845030779170531,
+    "season_sin": 0.0010508397420753296,
+    "change_1m": 0.0009441269454515492,
+    "longitude": 0.0007374171857691125,
+    "change_2m": 0.000388567097577915,
+    "log_price": 0.0002981415870834947,
+    "latitude": 0.0001844355764789631,
+    "change_12m": 6.582031598265092e-05,
+    "market_trend": 7.043836240732311e-06,
+    "change_3m": -4.076146084868356e-05,
+    "admin1": -4.432337403280362e-05,
+    "commodity": -0.00018184415058337491,
+    "season_cos": -0.0002942705769631247
+  },
+  "par_produit": [
+    {
+      "produit": "Rice (imported)",
+      "n": 938,
+      "mae_modele": 241.47291131605147,
+      "mae_dernier_prix": 260.3074946695096
+    },
+    {
+      "produit": "Rice (local)",
+      "n": 868,
+      "mae_modele": 228.8984158780555,
+      "mae_dernier_prix": 241.34497695852534
+    },
+    {
+      "produit": "Oil (vegetable, packaged)",
+      "n": 855,
+      "mae_modele": 740.6255621925478,
+      "mae_dernier_prix": 785.731812865497
+    },
+    {
+      "produit": "Beans (haricot, white)",
+      "n": 660,
+      "mae_modele": 767.3970782270178,
+      "mae_dernier_prix": 797.3204242424242
+    },
+    {
+      "produit": "Beans (niebe, white)",
+      "n": 653,
+      "mae_modele": 573.624845812491,
+      "mae_dernier_prix": 637.5341653905054
+    },
+    {
+      "produit": "Maize (crushed)",
+      "n": 588,
+      "mae_modele": 502.5212211713908,
+      "mae_dernier_prix": 540.9898469387756
+    },
+    {
+      "produit": "Groundnuts (Bambara)",
+      "n": 441,
+      "mae_modele": 778.8498579720268,
+      "mae_dernier_prix": 810.6998639455783
+    },
+    {
+      "produit": "Beans (pois de cap)",
+      "n": 414,
+      "mae_modele": 474.9480830324228,
+      "mae_dernier_prix": 500.27770531400967
+    },
+    {
+      "produit": "Cassava (dry)",
+      "n": 366,
+      "mae_modele": 216.2055925301023,
+      "mae_dernier_prix": 184.1975956284153
+    },
+    {
+      "produit": "Cassava (fresh)",
+      "n": 346,
+      "mae_modele": 230.56639515705058,
+      "mae_dernier_prix": 228.29647398843932
+    },
+    {
+      "produit": "Beans (niebe, red)",
+      "n": 213,
+      "mae_modele": 502.29222917291264,
+      "mae_dernier_prix": 532.1445539906103
+    },
+    {
+      "produit": "Beans (haricot, red)",
+      "n": 163,
+      "mae_modele": 632.341213076426,
+      "mae_dernier_prix": 492.6371779141105
+    }
+  ]
+}

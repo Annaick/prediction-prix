@@ -1,0 +1,17 @@
+# Réglages du pipeline. Toute modification relance les étapes concernées (dvc repro).
+data:
+  raw: data/raw/wfp_food_prices_mdg.csv
+  processed: data/processed/prices.csv.gz
+split:                    # découpage chronologique, sur le mois prédit
+  valid_start: "2024-07"
+  test_start: "2025-07"
+train:
+  seed: 42
+  ridge_alpha: 10.0
+  forest: {n_estimators: 200, min_samples_leaf: 10, max_features: 0.5}
+  boosting: {learning_rate: 0.05, max_iter: 300, max_leaf_nodes: 15, min_samples_leaf: 40, l2_regularization: 1.0}
+interval: [0.1, 0.9]      # intervalle de prévision à 80 %
+monitor:
+  recent_months: 6
+serving:
+  max_age_months: 6       # on ne propose que les séries relevées récemment

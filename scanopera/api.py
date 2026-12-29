@@ -1,0 +1,60 @@
+"""Étape 2 : endpoints de l'API."""
+import json
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+
+from .config import METRICS
+from .service import UnknownSeries, get_forecaster
+
+router = APIRouter(tags=["scanopera"])
+
+
+class PredictIn(BaseModel):
+    market: str = Field(examples=["Vohipeno"])
+    product: str = Field(examples=["Rice (local)"])
+    price: float | None = Field(
+        None, gt=0, le=1_000_000, description="Prix actuel en ariary ; par défaut, le dernier relevé")
+
+
+class PredictOut(BaseModel):
+    market: str
+    region: str
+    product: str
+    unit: str
+    current_month: str
+    current_price: float
+    forecast_month: str
+    forecast_price: float
+    low: float
+    high: float
+    change_pct: float
+
+
+@router.get("/health")
+def health() -> dict:
+    f = get_forecaster()
+    return {"status": "ok", "model": f.name, "series": len(f.latest)}
+
+
+@router.get("/series")
+def series(product: str | None = None) -> dict:
+    """Produits disponibles, ou marchés d'un produit."""
+    f = get_forecaster()
+    if product is None:
+        return {"products": f.products()}
+    return {"product": product, "markets": f.markets(product)}
+
+
+@router.get("/model")
+def model_card() -> dict:
+    return json.loads(METRICS.read_text(encoding="utf-8"))
+
+
+@router.post("/predict")
+def predict(body: PredictIn) -> PredictOut:
+    """Prix prévu le mois suivant le dernier relevé."""
+    try:
+        return PredictOut(**get_forecaster().predict(body.market, body.product, body.price))
+    except UnknownSeries as e:
+        raise HTTPException(404, str(e)) from e

@@ -15,7 +15,7 @@ def _zerogpu_marker() -> None:
 def launch(**kwargs):
     demo = ui.build()
     app, _, _ = demo.launch(
-        theme=ui.THEME, css=ui.CSS, ssr_mode=False, prevent_thread_lock=True,
+        theme=ui.THEME, css=ui.CSS, js=ui.FORCE_LIGHT, ssr_mode=False, prevent_thread_lock=True,
         app_kwargs={"docs_url": "/docs", "openapi_url": "/openapi.json", "title": "API Prédiction prix Madagascar"},
         **kwargs)
     # Nos routes passent avant celles de Gradio, qui capturent les chemins inconnus.

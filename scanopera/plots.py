@@ -4,16 +4,18 @@ import plotly.graph_objects as go
 
 from . import labels
 
-GREEN, ORANGE, GREY, RED = "#0f766e", "#ea580c", "#94a3b8", "#b91c1c"
+# Vert profond (accent principal), terracotta (prévision / effet à la hausse), sable chaud (référence), brique (réservé).
+GREEN, ORANGE, GREY, RED = "#2f6b4f", "#b4531f", "#d9d0bf", "#a3341f"
 
 
 def _style(fig: go.Figure, height: int = 420, **layout) -> go.Figure:
     fig.update_layout(
         height=height, margin=dict(l=10, r=10, t=50, b=10), hovermode="closest",
-        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Inter, sans-serif", color="#64748b"),
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Inter, sans-serif", color="#8a8172"),
+        title_font=dict(family="Spectral, Georgia, serif", color="#2b2419", size=16),
         legend=dict(orientation="h", y=-0.15), separators=", ", **layout)
-    fig.update_xaxes(gridcolor="rgba(148,163,184,.2)", zeroline=False)
-    fig.update_yaxes(gridcolor="rgba(148,163,184,.2)", zeroline=False)
+    fig.update_xaxes(gridcolor="rgba(120,113,108,.15)", zeroline=False)
+    fig.update_yaxes(gridcolor="rgba(120,113,108,.15)", zeroline=False)
     return fig
 
 

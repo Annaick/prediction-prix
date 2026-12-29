@@ -31,6 +31,12 @@ Test sur 6 505 prix jamais vus (juillet 2025 à août 2026). Le découpage est c
 - La fourchette annoncée à 80 % contient le vrai prix dans 78,7 % des cas.
 - Il fait **moins bien** que la référence pour les haricots rouges, le manioc sec et, de peu, le manioc frais.
 
+## Analyse
+
+Le modèle bat la référence « même prix » sur **9 des 12 produits** testés, surtout les mieux suivis et les plus standardisés. Les gains les plus nets vont au **niébé blanc** (573,6 contre 637,5 Ar, soit −10 %), au **riz importé** et au **riz local** (environ −5 à −7 %, avec les plus petites erreurs, ~230-240 Ar) et à l'**huile végétale emballée**. Les deux variables les plus utiles sont l'écart de prix au reste du pays (`vs_country`) et à la région (`vs_region`) : le modèle exploite surtout le fait qu'un marché en retard sur les autres tend à rattraper.
+
+À l'inverse, il **échoue** sur les **haricots rouges** (632,3 contre 492,6 Ar, soit +28 % d'erreur), sur le **manioc sec** (216,2 contre 184,2 Ar) et, de très peu, sur le **manioc frais**. Les haricots rouges sont le produit le moins observé du test (163 relevés) : trop peu d'historique pour un signal fiable. Pour le manioc, les prix sont bas et stables, si bien que « garder le prix du mois » est déjà difficile à battre et que le modèle ne fait qu'ajouter du bruit. Le gain d'ensemble reste donc modeste (−4,5 % d'erreur) : environ un quart des prix ne bouge pas d'un mois sur l'autre.
+
 ## Étapes
 
 | Étape | Outils | Fichiers |

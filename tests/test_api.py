@@ -33,6 +33,12 @@ def test_interface_and_docs_are_served(client):
     assert "/predict" in client.get("/openapi.json").json()["paths"]
 
 
+def test_model(client):
+    response = client.get("/model")
+    assert response.status_code == 200
+    assert {"modele", "test"} <= response.json().keys()
+
+
 def test_predict(client, known):
     p = client.post("/predict", json=known).json()
     assert 0 < p["low"] <= p["forecast_price"] <= p["high"]

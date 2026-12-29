@@ -23,6 +23,7 @@ def launch(**kwargs):
     count = len(app.router.routes)
     app.include_router(router)
     app.router.routes[:] = app.router.routes[count:] + app.router.routes[:count]
+    # Le schéma OpenAPI déjà calculé ignore nos routes : on le vide pour que /docs les affiche.
     app.openapi_schema = None
     return demo
 

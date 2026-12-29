@@ -27,7 +27,7 @@ def test_health(client):
 
 
 def test_interface_and_docs_are_served(client):
-    assert "Scanopera" in client.get("/").text
+    assert "Prédiction prix Madagascar" in client.get("/config").json()["title"]
     assert client.get("/docs").status_code == 200
     assert "/predict" in client.get("/openapi.json").json()["paths"]
 

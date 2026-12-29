@@ -1,5 +1,5 @@
 ---
-title: Scanopera
+title: Prédiction prix Madagascar
 emoji: 🌾
 colorFrom: green
 colorTo: yellow

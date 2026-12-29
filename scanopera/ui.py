@@ -75,8 +75,9 @@ def build() -> gr.Blocks:
     markets, market0 = f.markets(first), f.best_market(first)
     choices = sorted((labels.product(p), p) for p in products)
 
-    with gr.Blocks(title="Scanopera") as demo:
-        gr.Markdown("# Scanopera\nPrévoir le prix des denrées le mois prochain, sur les marchés de Madagascar.")
+    with gr.Blocks(title="Prédiction prix Madagascar") as demo:
+        gr.Markdown("# Prédiction prix Madagascar\n"
+                    "Prévoir le prix des denrées le mois prochain, sur les marchés de Madagascar.")
         with gr.Tab("Prévision"):
             with gr.Row():
                 with gr.Column(scale=1, min_width=280):

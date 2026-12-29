@@ -16,7 +16,8 @@ def launch(**kwargs):
     demo = ui.build()
     app, _, _ = demo.launch(
         theme=ui.THEME, css=ui.CSS, ssr_mode=False, prevent_thread_lock=True,
-        app_kwargs={"docs_url": "/docs", "openapi_url": "/openapi.json", "title": "Scanopera API"}, **kwargs)
+        app_kwargs={"docs_url": "/docs", "openapi_url": "/openapi.json", "title": "API Prédiction prix Madagascar"},
+        **kwargs)
     # Nos routes passent avant celles de Gradio, qui capturent les chemins inconnus.
     count = len(app.router.routes)
     app.include_router(router)

@@ -4,6 +4,7 @@ __pycache__/
 .ruff_cache/
 .gradio/
 .claude/
+CLAUDE.md
 mlflow.db*
 mlruns/
 mlartifacts/

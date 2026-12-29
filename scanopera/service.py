@@ -1,4 +1,5 @@
 """Étape 2 : charge le modèle et produit les prévisions, pour l'API comme pour l'interface."""
+from datetime import date
 from functools import lru_cache
 
 import joblib
@@ -15,6 +16,16 @@ GROUPS = {
 }
 
 
+def next_month() -> int:
+    """Mois qui suit la date du jour : c'est le mois prévu par défaut."""
+    today = date.today()
+    return today.year * 12 + today.month
+
+
+class BadMonth(ValueError):
+    """Mois impossible à prévoir pour cette série."""
+
+
 class UnknownSeries(LookupError):
     """Aucun relevé récent pour ce marché et ce produit."""
 
@@ -22,7 +33,8 @@ class UnknownSeries(LookupError):
 class Forecaster:
     def __init__(self, bundle: dict, history: pd.DataFrame):
         self.model, self.name = bundle["model"], bundle["name"]
-        self.low, self.high = bundle["interval"]
+        self.interval = bundle["interval"]
+        self.max_horizon = int(self.interval.index.max())
         latest = bundle["latest"]
         recent = latest["t"] >= latest["t"].max() - PARAMS["serving"]["max_age_months"] + 1
         self.latest = latest[recent].reset_index(drop=True)
@@ -48,26 +60,54 @@ class Forecaster:
     def _change(self, rows: pd.DataFrame) -> np.ndarray:
         return self.model.predict(rows[features.FEATURES])
 
-    def predict(self, market: str, product: str, price: float | None = None) -> dict:
+    def _horizon(self, t: int, month: str | None) -> int:
+        """Distance entre le dernier relevé et le mois visé."""
+        if month is None:
+            return min(max(next_month() - t, 1), self.max_horizon)
+        horizon = data.parse_month(month) - t
+        if not 1 <= horizon <= self.max_horizon:
+            raise BadMonth(f"Mois possible : de {data.month_label(t + 1)} à {data.month_label(t + self.max_horizon)}.")
+        return horizon
+
+    def months(self, market: str, product: str) -> list[str]:
+        """Mois à venir que l'on peut prévoir pour cette série."""
+        t = int(self._row(market, product)["t"].iloc[0])
+        last = t + self.max_horizon
+        return [data.month_label(m) for m in range(min(max(next_month(), t + 1), last), last + 1)]
+
+    def _aimed(self, market, product, price, month) -> pd.DataFrame:
         row = self._row(market, product)
         if price is not None:
             row = features.with_price(row, price)
-        change = float(self._change(row)[0])
-        current, t = float(row["price"].iloc[0]), int(row["t"].iloc[0])
+        return features.aim(row, self._horizon(int(row["t"].iloc[0]), month))
+
+    def path(self, market: str, product: str, price: float | None = None, month: str | None = None) -> pd.DataFrame:
+        """Prévision de chaque mois, du dernier relevé jusqu'au mois visé."""
+        row = self._aimed(market, product, price, month)
+        steps = np.arange(1, int(row["horizon"].iloc[0]) + 1)
+        rows = features.aim(row.loc[row.index.repeat(len(steps))].reset_index(drop=True), steps)
+        change, band = self._change(rows), self.interval.loc[steps].to_numpy()
+        current = rows["price"].to_numpy()
+        return pd.DataFrame({
+            "month": [data.month_label(int(t)) for t in rows["t"] + steps], "forecast": current * np.exp(change),
+            "low": current * np.exp(change + band[:, 0]), "high": current * np.exp(change + band[:, 1])})
+
+    def predict(self, market: str, product: str, price: float | None = None, month: str | None = None) -> dict:
+        row = self._aimed(market, product, price, month)
+        end = self.path(market, product, price, month).iloc[-1]
+        current = float(row["price"].iloc[0])
         return {
             "market": market, "region": row["admin1"].iloc[0], "product": product, "unit": row["unit"].iloc[0],
-            "current_month": data.month_label(t), "current_price": round(current, 1),
-            "forecast_month": data.month_label(t + 1), "forecast_price": round(current * np.exp(change), 1),
-            "low": round(current * np.exp(change + self.low), 1),
-            "high": round(current * np.exp(change + self.high), 1),
-            "change_pct": round((np.exp(change) - 1) * 100, 2),
+            "current_month": data.month_label(int(row["t"].iloc[0])), "current_price": round(current, 1),
+            "forecast_month": end["month"], "months_ahead": int(row["horizon"].iloc[0]),
+            "forecast_price": round(float(end["forecast"]), 1),
+            "low": round(float(end["low"]), 1), "high": round(float(end["high"]), 1),
+            "change_pct": round((float(end["forecast"]) / current - 1) * 100, 2),
         }
 
-    def explain(self, market: str, product: str, price: float | None = None) -> dict[str, float]:
+    def explain(self, market: str, product: str, price: float | None = None, month: str | None = None) -> dict[str, float]:
         """Effet de chaque groupe, en points de % : prévision normale moins prévision sans ce signal."""
-        row = self._row(market, product)
-        if price is not None:
-            row = features.with_price(row, price)
+        row = self._aimed(market, product, price, month)
         full = np.exp(self._change(row)[0])
         effects = {}
         for label, columns in GROUPS.items():
@@ -86,10 +126,12 @@ class Forecaster:
     def overview(self, product: str) -> pd.DataFrame:
         """Prévision de tous les marchés d'un produit, pour la carte."""
         rows = self.latest[self.latest["commodity"] == product].copy()
+        rows = features.aim(rows, np.clip(next_month() - rows["t"], 1, self.max_horizon))
         change = np.exp(self._change(rows))
         rows["change_pct"] = (change - 1) * 100
         rows["forecast"] = rows["price"] * change
         rows["month"] = [data.month_label(t) for t in rows["t"]]
+        rows["target_month"] = [data.month_label(t) for t in rows["t"] + rows["horizon"]]
         return rows
 
 

@@ -17,22 +17,23 @@ def _style(fig: go.Figure, height: int = 420, **layout) -> go.Figure:
     return fig
 
 
-def forecast(history: pd.DataFrame, p: dict) -> go.Figure:
-    now, nxt = pd.Timestamp(p["current_month"]), pd.Timestamp(p["forecast_month"])
+def forecast(history: pd.DataFrame, p: dict, path: pd.DataFrame) -> go.Figure:
+    now = pd.Timestamp(p["current_month"])
     # Un mois sans relevé coupe la ligne au lieu d'être masqué.
     line = history.set_index("month")["price"].asfreq("MS")
+    x = [now, *pd.to_datetime(path["month"])]
+    low, mid, high = ([p["current_price"], *path[c]] for c in ("low", "forecast", "high"))
     hover = "%{x|%m/%Y} : %{y:,.0f} Ar<extra></extra>"
     fig = go.Figure()
+    fig.add_scatter(x=x + x[::-1], y=high + low[::-1], mode="lines", fill="toself", fillcolor="rgba(234,88,12,.15)",
+                    line=dict(width=0), hoverinfo="skip", name="Fourchette à 80 %")
     fig.add_scatter(x=line.index, y=line, mode="lines+markers", name="Prix relevé",
                     line=dict(color=GREEN, width=2), marker=dict(size=5), hovertemplate=hover)
-    fig.add_scatter(x=[now, nxt], y=[p["current_price"], p["forecast_price"]], mode="lines+markers", name="Prévision",
-                    line=dict(color=ORANGE, width=2, dash="dot"), marker=dict(size=[7, 12]), hovertemplate=hover,
-                    error_y=dict(type="data", symmetric=False, color=ORANGE,
-                                 array=[0, p["high"] - p["forecast_price"]],
-                                 arrayminus=[0, p["forecast_price"] - p["low"]]))
+    fig.add_scatter(x=x, y=mid, mode="lines+markers", name="Prévision", hovertemplate=hover,
+                    line=dict(color=ORANGE, width=2, dash="dot"), marker=dict(size=[0] + [6] * (len(x) - 2) + [12]))
     _style(fig, title=f"{labels.product(p['product'])}, marché de {p['market']}",
            yaxis_title=f"Ariary / {labels.unit(p['unit'])}")
-    fig.update_xaxes(range=[max(line.index[0], now - pd.DateOffset(months=30)), nxt + pd.DateOffset(months=1)])
+    fig.update_xaxes(range=[max(line.index[0], now - pd.DateOffset(months=30)), x[-1] + pd.DateOffset(months=1)])
     return fig
 
 
@@ -51,22 +52,34 @@ def country_map(rows: pd.DataFrame, product: str) -> go.Figure:
         lat=rows["latitude"], lon=rows["longitude"], mode="markers",
         marker=dict(size=13, color=rows["change_pct"], cmin=-bound, cmax=bound, colorscale="RdYlGn", reversescale=True,
                     colorbar=dict(title="Variation<br>prévue (%)")),
-        text=rows["market"], customdata=rows[["admin1", "price", "forecast", "change_pct", "month"]],
+        text=rows["market"], customdata=rows[["admin1", "price", "forecast", "change_pct", "month", "target_month"]],
         hovertemplate="<b>%{text}</b> (%{customdata[0]})<br>%{customdata[4]} : %{customdata[1]:,.0f} Ar"
-                      "<br>Mois suivant : %{customdata[2]:,.0f} Ar (%{customdata[3]:+.1f} %)<extra></extra>"))
+                      "<br>%{customdata[5]} : %{customdata[2]:,.0f} Ar (%{customdata[3]:+.1f} %)<extra></extra>"))
     fig.update_layout(map=dict(style="open-street-map", center=dict(lat=-19.5, lon=46.7), zoom=4.3))
-    return _style(fig, 620, title=f"{labels.product(product)} : variation prévue par marché")
+    until = labels.month(rows["target_month"].max())
+    return _style(fig, 620, title=f"{labels.product(product)} : variation prévue d'ici {until}")
 
 
 def by_product(rows: list[dict]) -> go.Figure:
     rows = rows[::-1]
     names = [labels.product(r["produit"]) for r in rows]
     fig = go.Figure()
-    for key, label, color in (("mae_dernier_prix", "Même prix que ce mois-ci", GREY), ("mae_modele", "Modèle", GREEN)):
+    for key, label, color in (("mae_dernier_prix", "Dernier prix relevé", GREY), ("mae_modele", "Modèle", GREEN)):
         fig.add_bar(y=names, x=[r[key] for r in rows], name=label, orientation="h", marker_color=color,
                     hovertemplate="%{y} : %{x:,.0f} Ar<extra>" + label + "</extra>")
     return _style(fig, 140 + 34 * len(rows), title="Erreur moyenne par produit (test)", xaxis_title="Ariary",
                   barmode="group")
+
+
+def by_horizon(rows: list[dict]) -> go.Figure:
+    fig = go.Figure()
+    for key, label, color in (("mae_dernier_prix", "Dernier prix relevé", GREY), ("mae_modele", "Modèle", GREEN)):
+        fig.add_scatter(x=[r["horizon"] for r in rows], y=[r[key] for r in rows], name=label, mode="lines+markers",
+                        line=dict(color=color, width=2),
+                        hovertemplate="%{x} mois : %{y:,.0f} Ar<extra>" + label + "</extra>")
+    fig.update_yaxes(rangemode="tozero")
+    return _style(fig, 380, title="Erreur selon la distance (test)", xaxis_title="Mois après le dernier relevé",
+                  yaxis_title="Erreur moyenne (Ar)")
 
 
 def importance(values: dict[str, float], names: dict[str, str]) -> go.Figure:

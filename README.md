@@ -12,24 +12,35 @@ pinned: false
 
 # Scanopera
 
-Prévision du **prix des denrées le mois suivant** sur les marchés de Madagascar, avec un pipeline MLOps complet.
+Prévision du **prix des denrées pour les mois à venir** sur les marchés de Madagascar, avec un pipeline MLOps complet.
 Projet universitaire de Master 1, cours d'intelligence artificielle.
 
 ![Pipeline](docs/pipeline.png)
 
 ## Résultats
 
-Test sur 6 505 prix jamais vus (juillet 2025 à août 2026). Le découpage est chronologique : le modèle ne voit jamais le futur.
+Le dernier relevé date souvent de plusieurs mois. Le modèle prévoit donc de 1 à 12 mois après ce relevé, et l'application vise
+par défaut le mois qui suit la date du jour.
+
+Test sur 39 422 prévisions, pour des prix de juillet 2025 à août 2026. Le découpage est chronologique : le modèle ne voit jamais le futur.
 
 | Méthode | Erreur moyenne | Erreur en % | Bon sens de variation |
 |---|---|---|---|
-| Même prix que ce mois-ci (référence) | 505,9 Ar | 12,87 % | sans objet |
-| Moyenne des 3 derniers mois | 527,8 Ar | 13,49 % | 43,7 % |
-| **Forêt aléatoire (retenue)** | **483,3 Ar** | **12,31 %** | **67,5 %** |
+| Garder le dernier prix relevé (référence) | 707,9 Ar | 18,2 % | sans objet |
+| Moyenne des 3 derniers mois | 678,7 Ar | 17,5 % | 43,7 % |
+| **Gradient boosting (retenu)** | **617,5 Ar** | **16,4 %** | **68,4 %** |
 
-- Le modèle fait **4,5 % d'erreur en moins** que la référence. Le gain est modeste : un quart des prix ne change pas d'un mois à l'autre.
-- La fourchette annoncée à 80 % contient le vrai prix dans 78,7 % des cas.
-- Il fait **moins bien** que la référence pour les haricots rouges, le manioc sec et, de peu, le manioc frais.
+| Distance | Référence | Modèle | Gain |
+|---|---|---|---|
+| 1 mois | 505,9 Ar | 483,6 Ar | 4,4 % |
+| 3 mois | 705,6 Ar | 605,5 Ar | 14,2 % |
+| 5 mois | 748,0 Ar | 634,2 Ar | 15,2 % |
+| 12 mois | 780,4 Ar | 662,8 Ar | 15,1 % |
+
+- Le modèle fait **12,8 % d'erreur en moins** que la référence. Il est surtout utile à partir de 2 mois.
+- Sur le test, la fourchette visée à 80 % ne contenait que 69,9 % des vrais prix : les prix récents bougent plus qu'avant.
+  Celle de l'application est recalée sur ces erreurs récentes.
+- Il fait **moins bien** que la référence pour les haricots rouges.
 
 ## Étapes
 
@@ -66,7 +77,7 @@ curl -X POST http://localhost:7860/predict -H "Content-Type: application/json" \
 
 | Route | Rôle |
 |---|---|
-| `POST /predict` | Prix prévu, fourchette et variation. `price` est facultatif. |
+| `POST /predict` | Prix prévu, fourchette et variation. `month` (AAAA-MM) et `price` sont facultatifs. |
 | `GET /series` | Produits, ou marchés d'un produit (`?product=`) |
 | `GET /model` | Mesures du modèle |
 | `GET /health` | État du service |

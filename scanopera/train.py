@@ -64,10 +64,18 @@ def baselines(df) -> dict:
     return {"dernier_prix": df["price"].to_numpy(), "moyenne_3_mois": mean3}
 
 
+def interval_by_horizon(df, model):
+    """Fourchette d'erreur par distance : plus on vise loin, plus elle est large."""
+    residuals = df["target"] - model.predict(df[features.FEATURES])
+    out = residuals.groupby(df["horizon"]).quantile(PARAMS["interval"]).unstack()
+    out.columns = ["low", "high"]
+    return out
+
+
 def main() -> None:
     feats = features.build(data.load())
-    table = features.add_target(feats)
-    month = table["t"] + 1
+    table = features.add_targets(feats, PARAMS["max_horizon"])
+    month = table["t"] + table["horizon"]  # mois prédit
     valid_t, test_t = (data.parse_month(PARAMS["split"][k]) for k in ("valid_start", "test_start"))
     train = table[month < valid_t]
     valid = table[(month >= valid_t) & (month < test_t)]
@@ -77,7 +85,7 @@ def main() -> None:
     mlflow.set_experiment("scanopera")
 
     def score(df, pred):
-        return scores(df["next_price"], pred, df["price"])
+        return scores(df["future_price"], pred, df["price"])
 
     validation = {name: score(valid, pred) for name, pred in baselines(valid).items()}
     fitted = {}
@@ -86,24 +94,26 @@ def main() -> None:
             start = time.time()
             fitted[name] = model.fit(train[features.FEATURES], train["target"])
             validation[name] = score(valid, predict(model, valid))
-            mlflow.log_params({"modele": name, **PARAMS["split"], "n_train": len(train)})
+            mlflow.log_params({
+                "modele": name, **PARAMS["split"], "max_horizon": PARAMS["max_horizon"], "n_train": len(train)})
             mlflow.log_metrics({f"valid_{k}": v for k, v in validation[name].items()})
             mlflow.log_metric("duree_s", time.time() - start)
 
     # Choix et intervalle sur la validation uniquement ; le test ne sert qu'à la mesure finale.
     best = min(fitted, key=lambda n: validation[n]["mae"])
     model = fitted[best]
-    residuals = valid["target"] - model.predict(valid[features.FEATURES])
-    low, high = (float(residuals.quantile(q)) for q in PARAMS["interval"])
+    interval = interval_by_horizon(valid, model)
 
     past = table[month < test_t]
     model.fit(past[features.FEATURES], past["target"])
     pred = predict(model, test)
     result = {name: score(test, p) for name, p in baselines(test).items()} | {best: score(test, pred)}
-    inside = (test["next_price"] >= pred * np.exp(low)) & (test["next_price"] <= pred * np.exp(high))
+    band = interval.loc[test["horizon"]].to_numpy()
+    inside = (test["future_price"] >= pred * np.exp(band[:, 0])) & (test["future_price"] <= pred * np.exp(band[:, 1]))
 
+    sample = test.sample(min(len(test), 10_000), random_state=P["seed"])
     importance = permutation_importance(
-        model, test[features.FEATURES], test["target"], n_repeats=3,
+        model, sample[features.FEATURES], sample["target"], n_repeats=3,
         scoring="neg_mean_absolute_error", random_state=P["seed"])
     reference = result["dernier_prix"]["mae"]
     by_product = []
@@ -114,26 +124,35 @@ def main() -> None:
                 "produit": product, "n": len(idx),
                 "mae_modele": score(part, pred[idx])["mae"],
                 "mae_dernier_prix": score(part, part["price"])["mae"]})
+    by_horizon = []
+    for h, idx in test.groupby("horizon").indices.items():
+        part = test.iloc[idx]
+        by_horizon.append({
+            "horizon": int(h), "n": len(idx), **{f"{k}_modele": v for k, v in score(part, pred[idx]).items()},
+            "mae_dernier_prix": score(part, part["price"])["mae"]})
 
     metrics = {
         "modele": best,
         "tailles": {"entrainement": len(train), "validation": len(valid), "test": len(test)},
-        "periode_test": [data.month_label(int(test["t"].min()) + 1), data.month_label(int(test["t"].max()) + 1)],
+        "periode_test": [data.month_label(int(f(month[test.index]))) for f in (min, max)],
         "validation": validation,
         "test": result,
         "gain_vs_dernier_prix_pct": (1 - result[best]["mae"] / reference) * 100,
         "couverture_intervalle_pct": float(inside.mean() * 100),
         "importance": dict(sorted(
             zip(features.FEATURES, map(float, importance.importances_mean), strict=False), key=lambda x: -x[1])),
+        "par_horizon": by_horizon,
         "par_produit": sorted(by_product, key=lambda r: -r["n"]),
     }
     METRICS.write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    # Fourchette servie : recalée sur les erreurs les plus récentes, avant que le modèle ne voie ces mois.
+    interval = interval_by_horizon(test, model)
     # Le modèle servi apprend sur tout l'historique disponible.
     model.fit(table[features.FEATURES], table["target"])
     latest = feats.loc[feats.groupby(data.KEY)["t"].idxmax()].reset_index(drop=True)
     MODEL.parent.mkdir(exist_ok=True)
-    joblib.dump({"model": model, "name": best, "interval": (low, high), "latest": latest}, MODEL, compress=3)
+    joblib.dump({"model": model, "name": best, "interval": interval, "latest": latest}, MODEL, compress=3)
 
     with mlflow.start_run(run_name=f"final_{best}"):
         mlflow.log_metrics({f"test_{k}": v for k, v in result[best].items()})

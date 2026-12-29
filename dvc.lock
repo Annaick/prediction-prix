@@ -34,17 +34,18 @@ stages:
       size: 1665
     - path: scanopera/features.py
       hash: md5
-      md5: 6c850c482c949d37ae73f4c4853b73be
-      size: 2145
+      md5: dd7ed9b841a9fd39be3c2fa7509ec11f
+      size: 2677
     - path: scanopera/train.py
       hash: md5
-      md5: f3a31e9915e412a40896ff2c3a45ec44
-      size: 6558
+      md5: 74e22d33177bd1801c6bce3a997ab9a0
+      size: 7521
     params:
       params.yaml:
         interval:
         - 0.1
         - 0.9
+        max_horizon: 12
         split:
           valid_start: 2024-07
           test_start: 2025-07
@@ -52,24 +53,25 @@ stages:
           seed: 42
           ridge_alpha: 10.0
           forest:
-            n_estimators: 200
-            min_samples_leaf: 10
+            n_estimators: 60
+            min_samples_leaf: 20
             max_features: 0.5
+            max_samples: 0.3
           boosting:
+            loss: absolute_error
             learning_rate: 0.05
             max_iter: 300
             max_leaf_nodes: 15
             min_samples_leaf: 40
-            l2_regularization: 1.0
     outs:
     - path: metrics.json
       hash: md5
-      md5: d33c1f420e982320edc3c79df66c4c6a
-      size: 4179
+      md5: 6da62565b6b33916167f6edaaefb6ed1
+      size: 7525
     - path: models/model.pkl
       hash: md5
-      md5: cb547e73c31c86627f4db6c29e7fa8f1
-      size: 15234118
+      md5: 7df3974f4669a3592b6601bb52779492
+      size: 355949
   monitor:
     cmd: python -m scanopera.monitor
     deps:
@@ -79,8 +81,8 @@ stages:
       size: 200869
     - path: scanopera/features.py
       hash: md5
-      md5: 6c850c482c949d37ae73f4c4853b73be
-      size: 2145
+      md5: dd7ed9b841a9fd39be3c2fa7509ec11f
+      size: 2677
     - path: scanopera/monitor.py
       hash: md5
       md5: c1e44272becbc41a238d4bc024bbfa0d
@@ -99,5 +101,5 @@ stages:
       size: 1496
     - path: reports/drift_report.html
       hash: md5
-      md5: d2312e2bbc7be62c571e684b7902b8ad
+      md5: b8d8e0146331ec79ee534db6f437e34e
       size: 4098822

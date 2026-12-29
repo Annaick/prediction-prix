@@ -2,6 +2,7 @@
 import httpx
 import pytest
 
+from scanopera import data, service
 from scanopera.service import get_forecaster
 
 
@@ -49,6 +50,25 @@ def test_predict_rejects_bad_price(client, known, price):
 
 def test_predict_unknown_market(client, known):
     assert client.post("/predict", json=known | {"market": "Nulle part"}).status_code == 404
+
+
+def test_predict_targets_next_month_by_default(client, known):
+    p = client.post("/predict", json=known).json()
+    f = get_forecaster()
+    assert p["forecast_month"] == f.months(known["market"], known["product"])[0] == data.month_label(service.next_month())
+
+
+def test_predict_chosen_month(client, known):
+    month = get_forecaster().months(known["market"], known["product"])[-1]
+    assert client.post("/predict", json=known | {"month": month}).json()["forecast_month"] == month
+    assert client.post("/predict", json=known | {"month": "2010-01"}).status_code == 422
+    assert client.post("/predict", json=known | {"month": "janvier"}).status_code == 422
+
+
+def test_default_month_stays_within_reach(known, monkeypatch):
+    f = get_forecaster()
+    monkeypatch.setattr(service, "next_month", lambda: data.parse_month("2040-01"))
+    assert f.predict(known["market"], known["product"])["months_ahead"] == f.max_horizon
 
 
 def test_series(client, known):

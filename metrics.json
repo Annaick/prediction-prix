@@ -1,9 +1,9 @@
 {
-  "modele": "foret_aleatoire",
+  "modele": "boosting",
   "tailles": {
-    "entrainement": 18274,
-    "validation": 3308,
-    "test": 6505
+    "entrainement": 158486,
+    "validation": 28831,
+    "test": 39422
   },
   "periode_test": [
     "2025-07",
@@ -11,146 +11,259 @@
   ],
   "validation": {
     "dernier_prix": {
-      "mae": 487.00471281741227,
-      "mape": 12.1740176741471,
-      "rmse": 865.4663622008535,
+      "mae": 648.680542471645,
+      "mape": 15.562249532880838,
+      "rmse": 985.1927859952735,
       "direction": 0.0
     },
     "moyenne_3_mois": {
-      "mae": 529.1447974607013,
-      "mape": 13.246270405401834,
-      "rmse": 867.3569748959274,
-      "direction": 32.40529438612506
+      "mae": 650.7023224422786,
+      "mape": 15.510458131828544,
+      "rmse": 959.3569712452457,
+      "direction": 42.50054359643401
     },
     "ridge": {
-      "mae": 489.2092804938063,
-      "mape": 11.926173293195415,
-      "rmse": 784.8629434185586,
-      "direction": 66.08854404381562
+      "mae": 634.0600902688897,
+      "mape": 14.532389997891606,
+      "rmse": 883.8851631075139,
+      "direction": 65.3011524244401
     },
     "foret_aleatoire": {
-      "mae": 476.1751382252187,
-      "mape": 11.854004153218076,
-      "rmse": 783.3613084091528,
-      "direction": 69.32907348242811
+      "mae": 570.7142532644319,
+      "mape": 13.35353953055125,
+      "rmse": 825.001686359713,
+      "direction": 71.87649489019353
     },
     "boosting": {
-      "mae": 479.95742101488315,
-      "mape": 11.87811525704717,
-      "rmse": 784.1165525271718,
-      "direction": 69.37471474212688
+      "mae": 569.9339037058504,
+      "mape": 13.310030432592457,
+      "rmse": 849.4153043889055,
+      "direction": 71.71124157425527
     }
   },
   "test": {
     "dernier_prix": {
-      "mae": 505.8857878554957,
-      "mape": 12.868185123224537,
-      "rmse": 832.0045135615335,
+      "mae": 707.8604198163462,
+      "mape": 18.154366055175636,
+      "rmse": 1031.9473521940974,
       "direction": 0.0
     },
     "moyenne_3_mois": {
-      "mae": 527.7509941070971,
-      "mape": 13.490966937106796,
-      "rmse": 803.7487028242493,
-      "direction": 43.65002890730391
+      "mae": 678.7045564659327,
+      "mape": 17.506140129358783,
+      "rmse": 973.8037635309008,
+      "direction": 43.71988435592676
     },
-    "foret_aleatoire": {
-      "mae": 483.3251685383758,
-      "mape": 12.312275854888926,
-      "rmse": 721.5514635528796,
-      "direction": 67.48891886683369
+    "boosting": {
+      "mae": 617.5066377308248,
+      "mape": 16.430846267301526,
+      "rmse": 862.7227298542772,
+      "direction": 68.42566363928394
     }
   },
-  "gain_vs_dernier_prix_pct": 4.459627026241797,
-  "couverture_intervalle_pct": 78.69331283627979,
+  "gain_vs_dernier_prix_pct": 12.76435008316521,
+  "couverture_intervalle_pct": 69.93303231698037,
   "importance": {
-    "vs_country": 0.01086727082091799,
-    "vs_region": 0.006845030779170531,
-    "season_sin": 0.0010508397420753296,
-    "change_1m": 0.0009441269454515492,
-    "longitude": 0.0007374171857691125,
-    "change_2m": 0.000388567097577915,
-    "log_price": 0.0002981415870834947,
-    "latitude": 0.0001844355764789631,
-    "change_12m": 6.582031598265092e-05,
-    "market_trend": 7.043836240732311e-06,
-    "change_3m": -4.076146084868356e-05,
-    "admin1": -4.432337403280362e-05,
-    "commodity": -0.00018184415058337491,
-    "season_cos": -0.0002942705769631247
+    "vs_country": 0.025225382222713488,
+    "log_price": 0.006234507298279642,
+    "commodity": 0.004714693465220863,
+    "vs_region": 0.00276650899908909,
+    "admin1": 0.0017570029443609025,
+    "origin_cos": 0.0015177435125531824,
+    "season_sin": 0.0009404607258309364,
+    "change_3m": 0.0008352325087413274,
+    "change_1m": 0.0007885207703544802,
+    "change_2m": 0.0006421319281425161,
+    "horizon": 0.0006052876502811166,
+    "change_12m": 0.0005593869744873192,
+    "market_trend": 0.0004043457165455733,
+    "origin_sin": 0.0003373300871693056,
+    "latitude": 6.898547444347813e-05,
+    "longitude": -6.748973225362276e-05,
+    "season_cos": -0.0006934624920648854
   },
+  "par_horizon": [
+    {
+      "horizon": 1,
+      "n": 6505,
+      "mae_modele": 483.57000444927763,
+      "mape_modele": 12.346341278869568,
+      "rmse_modele": 727.453676131701,
+      "direction_modele": 67.79726344189632,
+      "mae_dernier_prix": 505.8857878554957
+    },
+    {
+      "horizon": 2,
+      "n": 5556,
+      "mae_modele": 577.5374040005921,
+      "mape_modele": 14.596176102978072,
+      "rmse_modele": 839.852263302864,
+      "direction_modele": 70.38469804427251,
+      "mae_dernier_prix": 653.0595248380129
+    },
+    {
+      "horizon": 3,
+      "n": 4610,
+      "mae_modele": 605.5318348126084,
+      "mape_modele": 15.57739837014839,
+      "rmse_modele": 858.9860292945398,
+      "direction_modele": 71.55733600400602,
+      "mae_dernier_prix": 705.6117006507593
+    },
+    {
+      "horizon": 4,
+      "n": 3615,
+      "mae_modele": 622.299409195492,
+      "mape_modele": 16.14181092674324,
+      "rmse_modele": 861.1101913556793,
+      "direction_modele": 70.95657646318439,
+      "mae_dernier_prix": 731.0152282157676
+    },
+    {
+      "horizon": 5,
+      "n": 3018,
+      "mae_modele": 634.205040025932,
+      "mape_modele": 16.808351687605345,
+      "rmse_modele": 863.6563648136207,
+      "direction_modele": 69.46421880854253,
+      "mae_dernier_prix": 748.0115540092777
+    },
+    {
+      "horizon": 6,
+      "n": 2583,
+      "mae_modele": 664.4495996714028,
+      "mape_modele": 17.95598222618715,
+      "rmse_modele": 902.0280711075987,
+      "direction_modele": 70.00864304235091,
+      "mae_dernier_prix": 793.2548470770422
+    },
+    {
+      "horizon": 7,
+      "n": 2180,
+      "mae_modele": 682.9612947856905,
+      "mape_modele": 19.004963662497268,
+      "rmse_modele": 926.5812948198455,
+      "direction_modele": 66.5144596651446,
+      "mae_dernier_prix": 797.6136284403669
+    },
+    {
+      "horizon": 8,
+      "n": 2202,
+      "mae_modele": 694.3438004357494,
+      "mape_modele": 19.370175347215742,
+      "rmse_modele": 919.6583677774985,
+      "direction_modele": 68.11377245508982,
+      "mae_dernier_prix": 812.5525295186194
+    },
+    {
+      "horizon": 9,
+      "n": 2268,
+      "mae_modele": 704.5842890301008,
+      "mape_modele": 19.55745770745238,
+      "rmse_modele": 932.3591706779878,
+      "direction_modele": 65.73088092933205,
+      "mae_dernier_prix": 798.2215167548501
+    },
+    {
+      "horizon": 10,
+      "n": 2332,
+      "mae_modele": 705.897809572105,
+      "mape_modele": 19.361160780737638,
+      "rmse_modele": 942.2745016683652,
+      "direction_modele": 63.640730067243034,
+      "mae_dernier_prix": 800.4105102915952
+    },
+    {
+      "horizon": 11,
+      "n": 2299,
+      "mae_modele": 679.2348137948326,
+      "mape_modele": 18.936094019769996,
+      "rmse_modele": 916.5085373185747,
+      "direction_modele": 65.11961722488037,
+      "mae_dernier_prix": 791.7570813397128
+    },
+    {
+      "horizon": 12,
+      "n": 2254,
+      "mae_modele": 662.8195918493103,
+      "mape_modele": 18.60274559047307,
+      "rmse_modele": 903.0077853589563,
+      "direction_modele": 65.46974913920315,
+      "mae_dernier_prix": 780.3504658385093
+    }
+  ],
   "par_produit": [
     {
       "produit": "Rice (imported)",
-      "n": 938,
-      "mae_modele": 241.47291131605147,
-      "mae_dernier_prix": 260.3074946695096
-    },
-    {
-      "produit": "Rice (local)",
-      "n": 868,
-      "mae_modele": 228.8984158780555,
-      "mae_dernier_prix": 241.34497695852534
+      "n": 6238,
+      "mae_modele": 417.90438616407374,
+      "mae_dernier_prix": 429.75658865020836
     },
     {
       "produit": "Oil (vegetable, packaged)",
-      "n": 855,
-      "mae_modele": 740.6255621925478,
-      "mae_dernier_prix": 785.731812865497
+      "n": 5936,
+      "mae_modele": 892.013443629273,
+      "mae_dernier_prix": 1093.7448753369272
+    },
+    {
+      "produit": "Rice (local)",
+      "n": 5561,
+      "mae_modele": 339.7157173521004,
+      "mae_dernier_prix": 382.5441952886172
     },
     {
       "produit": "Beans (haricot, white)",
-      "n": 660,
-      "mae_modele": 767.3970782270178,
-      "mae_dernier_prix": 797.3204242424242
+      "n": 4787,
+      "mae_modele": 853.9274548087249,
+      "mae_dernier_prix": 1023.0285377062877
     },
     {
       "produit": "Beans (niebe, white)",
-      "n": 653,
-      "mae_modele": 573.624845812491,
-      "mae_dernier_prix": 637.5341653905054
+      "n": 4068,
+      "mae_modele": 719.9908160296902,
+      "mae_dernier_prix": 798.0909046214356
     },
     {
       "produit": "Maize (crushed)",
-      "n": 588,
-      "mae_modele": 502.5212211713908,
-      "mae_dernier_prix": 540.9898469387756
-    },
-    {
-      "produit": "Groundnuts (Bambara)",
-      "n": 441,
-      "mae_modele": 778.8498579720268,
-      "mae_dernier_prix": 810.6998639455783
-    },
-    {
-      "produit": "Beans (pois de cap)",
-      "n": 414,
-      "mae_modele": 474.9480830324228,
-      "mae_dernier_prix": 500.27770531400967
+      "n": 3734,
+      "mae_modele": 596.5572998700402,
+      "mae_dernier_prix": 659.4768639528655
     },
     {
       "produit": "Cassava (dry)",
-      "n": 366,
-      "mae_modele": 216.2055925301023,
-      "mae_dernier_prix": 184.1975956284153
+      "n": 2602,
+      "mae_modele": 308.30589300743355,
+      "mae_dernier_prix": 324.9908070714835
+    },
+    {
+      "produit": "Groundnuts (Bambara)",
+      "n": 2040,
+      "mae_modele": 872.1285798594922,
+      "mae_dernier_prix": 1100.0339656862745
+    },
+    {
+      "produit": "Beans (pois de cap)",
+      "n": 2002,
+      "mae_modele": 709.3541463825335,
+      "mae_dernier_prix": 784.1138661338662
     },
     {
       "produit": "Cassava (fresh)",
-      "n": 346,
-      "mae_modele": 230.56639515705058,
-      "mae_dernier_prix": 228.29647398843932
+      "n": 1250,
+      "mae_modele": 313.2352910660014,
+      "mae_dernier_prix": 369.826256
     },
     {
       "produit": "Beans (niebe, red)",
-      "n": 213,
-      "mae_modele": 502.29222917291264,
-      "mae_dernier_prix": 532.1445539906103
+      "n": 691,
+      "mae_modele": 676.5455101729756,
+      "mae_dernier_prix": 681.5232995658465
     },
     {
       "produit": "Beans (haricot, red)",
-      "n": 163,
-      "mae_modele": 632.341213076426,
-      "mae_dernier_prix": 492.6371779141105
+      "n": 513,
+      "mae_modele": 872.4592275306924,
+      "mae_dernier_prix": 790.6223196881092
     }
   ]
 }

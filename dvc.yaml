@@ -8,7 +8,7 @@ stages:
   train:
     cmd: python -m scanopera.train
     deps: [data/processed/prices.csv.gz, scanopera/data.py, scanopera/features.py, scanopera/train.py]
-    params: [split, train, interval]
+    params: [split, max_horizon, train, interval]
     outs:
       - models/model.pkl
     metrics:

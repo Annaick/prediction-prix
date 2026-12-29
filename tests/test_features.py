@@ -27,10 +27,11 @@ def test_clean_rejects_a_file_without_price():
         data.clean(raw([1], ["2024-01"]).drop(columns="price"))
 
 
-def test_target_only_for_consecutive_months():
+def test_targets_match_the_distance_in_months():
     feats = features.build(data.clean(raw([100, 120, 150], ["2024-01", "2024-02", "2024-04"])))
-    table = features.add_target(feats)
-    assert table["next_price"].tolist() == [120]
+    table = features.add_targets(feats, 3)
+    pairs = table[["horizon", "price", "future_price"]].values.tolist()
+    assert pairs == [[1, 100, 120], [2, 120, 150], [3, 100, 150]]
     assert table["target"].iloc[0] == pytest.approx(np.log(1.2))
 
 

@@ -5,11 +5,12 @@ data:
 split:                    # découpage chronologique, sur le mois prédit
   valid_start: "2024-07"
   test_start: "2025-07"
+max_horizon: 12           # prévisions de 1 à 12 mois après le dernier relevé
 train:
   seed: 42
   ridge_alpha: 10.0
-  forest: {n_estimators: 200, min_samples_leaf: 10, max_features: 0.5}
-  boosting: {learning_rate: 0.05, max_iter: 300, max_leaf_nodes: 15, min_samples_leaf: 40, l2_regularization: 1.0}
+  forest: {n_estimators: 60, min_samples_leaf: 20, max_features: 0.5, max_samples: 0.3}
+  boosting: {loss: absolute_error, learning_rate: 0.05, max_iter: 300, max_leaf_nodes: 15, min_samples_leaf: 40}
 interval: [0.1, 0.9]      # intervalle de prévision à 80 %
 monitor:
   recent_months: 6

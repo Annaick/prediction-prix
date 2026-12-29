@@ -1,6 +1,6 @@
 # Application (Space Hugging Face et image Docker)
 gradio==6.34.0
-spaces==0.53.0
+spaces  # version imposée par Hugging Face
 fastapi
 uvicorn
 plotly

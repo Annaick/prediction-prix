@@ -1,4 +1,7 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><title>Pipeline Scanopera</title>
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8">
+  <title>Pipeline Scanopera</title>
 <style>
 body{margin:0;background:#f8fafc;font-family:Inter,"Segoe UI",sans-serif;color:#0f172a}
 main{width:1400px;height:780px;box-sizing:border-box;padding:36px 44px;position:relative}
@@ -8,7 +11,8 @@ h1{margin:0;font-size:30px}p.sub{margin:6px 0 0;color:#475569;font-size:17px}
 .o{border-color:#ea580c}.o h2{color:#c2410c}
 svg{position:absolute;inset:0}
 footer{position:absolute;left:44px;bottom:26px;font-size:15px;color:#475569}
-</style><main>
+</style>
+  <main>
 <h1>Scanopera : pipeline MLOps complet</h1>
 <p class="sub">Prévision du prix des denrées, de 1 à 12 mois après le dernier relevé, sur les marchés de Madagascar</p>
 <svg width="1400" height="780"><defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9z" fill="#334155"/></marker></defs>
@@ -24,4 +28,5 @@ footer{position:absolute;left:44px;bottom:26px;font-size:15px;color:#475569}
 <div class="b" style="left:706px;top:431px"><h2>5. Déploiement</h2><b>Hugging Face Spaces</b><p>Envoi automatique de l'application et du modèle entraîné par la CI.</p></div>
 <div class="b o" style="left:375px;top:431px"><h2>6. Monitoring</h2><b>Evidently AI</b><p>Dérive des données : mois récents comparés à la période de référence.</p></div>
 <footer>En pointillés : si les données dérivent, on met à jour les relevés et on relance le pipeline (dvc repro).</footer>
-</main></html>
+</main>
+</html>
